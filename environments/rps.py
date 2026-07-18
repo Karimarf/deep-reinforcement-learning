@@ -68,6 +68,19 @@ class TwoRoundRPS(Environment):
     def action_name(self, action: int) -> str:
         return NAMES[action]
 
+    def get_transitions(self, state: int, action: int) -> list[tuple[int, float, float]]:
+        if state == 0:
+            transitions = []
+            for opponent in range(3):
+                reward = self._result(action, opponent)
+                next_state = 1 + action
+                transitions.append((next_state, 1 / 3, reward))
+            return transitions
+        else:
+            first_choice = state - 1
+            reward = self._result(action, first_choice)
+            return [(4, 1.0, reward)]
+
     def render(self, screen, font) -> None:
         x = 120
         draw_text(screen, font, f"Round : {min(self.round + 1, 2)} / 2", x, 160)
