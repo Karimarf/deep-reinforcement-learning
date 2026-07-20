@@ -76,6 +76,34 @@ class MontyHall1(Environment):
     def render(self, screen, font) -> None:
         _render_doors(self, screen, font)
 
+    def get_transitions(self, state: int, action: int) -> list[tuple[int, float, float]]:
+        if state == 0:
+            next_state = 1 + action
+            return [(next_state, 1.0, 0.0)]
+        else:
+            chosen = state - 1
+            if action == 0:
+                return [
+                    (4, 1 / 3, 1.0),
+                    (4, 2 / 3, 0.0),
+                ]
+            else:
+                return [
+                    (4, 1 / 3, 0.0),
+                    (4, 2 / 3, 1.0),
+                ]
+
+
+    def is_terminal_state(self, state: int) -> bool:
+        return state == 4
+
+    def get_available_actions_for_state(self, state: int) -> list[int]:
+        if state == 4:
+            return []
+        if state == 0:
+            return [0, 1, 2]
+        return [0, 1]
+
 
 def _render_doors(env, screen, font):
     """Affichage commun aux deux niveaux de Monty Hall."""

@@ -43,6 +43,29 @@ class GridWorld(Environment):
     def score(self) -> float:
         return self._score
 
+    def get_transitions(self, state: int, action: int) -> list[tuple[int, float, float]]:
+        x = state % self.width
+        y = state // self.width
+        dx, dy = [(-1, 0), (1, 0), (0, -1), (0, 1)][action]
+        nx, ny = x + dx, y + dy
+        if not (0 <= nx < self.width and 0 <= ny < self.height):
+            nx, ny = x, y  # sortie de grille = reste sur place
+        next_state = ny * self.width + nx
+        reward = 0.0
+        if (nx, ny) == self.goal:
+            reward = 1.0
+        elif (nx, ny) == self.trap:
+            reward = -1.0
+        return [(next_state, 1.0, reward)]
+
+    def is_terminal_state(self, state: int) -> bool:
+        x = state % self.width
+        y = state // self.width
+        return (x, y) == self.goal or (x, y) == self.trap
+
+    def get_available_actions_for_state(self, state: int) -> list[int]:
+        return [] if self.is_terminal_state(state) else [0, 1, 2, 3]
+
     def step(self, action: int) -> float:
         x, y = self.pos
         dx, dy = [(-1, 0), (1, 0), (0, -1), (0, 1)][action]

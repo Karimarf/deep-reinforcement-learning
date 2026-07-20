@@ -47,6 +47,21 @@ class LineWorld(Environment):
         self._score += reward
         return reward
 
+    def get_transitions(self, state: int, action: int) -> list[tuple[int, float, float]]:
+        next_state = state + (-1 if action == 0 else 1)
+        reward = 0.0
+        if next_state == 0:
+            reward = -1.0
+        elif next_state == self.size - 1:
+            reward = 1.0
+        return [(next_state, 1.0, reward)]
+
+    def is_terminal_state(self, state: int) -> bool:
+        return state == 0 or state == self.size - 1
+
+    def get_available_actions_for_state(self, state: int) -> list[int]:
+        return [] if self.is_terminal_state(state) else [0, 1]
+
     def action_name(self, action: int) -> str:
         return "Gauche" if action == 0 else "Droite"
 

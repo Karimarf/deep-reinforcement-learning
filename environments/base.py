@@ -36,3 +36,12 @@ class Environment:
 
     def render(self, screen, font) -> None:
         raise NotImplementedError
+
+    def get_transitions(self, state: int, action: int) -> list[tuple[int, float, float]]:
+        raise NotImplementedError
+
+    def is_terminal_state(self, state: int) -> bool:
+        raise NotImplementedError
+
+    def get_available_actions_for_state(self, state: int) -> list[int]:
+        raise NotImplementedError
