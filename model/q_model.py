@@ -5,6 +5,7 @@ import numpy as np
 
 from env import line_search, grid_search, two_round_rock_paper_scissor, monty_hall
 from env.model_free_env import ModelFreeEnv
+from secret_envs_wrapper import SecretEnv1, SecretEnv2, SecretEnv3, SecretEnv0
 
 
 class QModel:
@@ -276,6 +277,95 @@ def test():
     print(f"monty hall 2 in :{end_time - start_time}")
     all_time_dina_q.append(time.time() - start_time)
 
+    secret_env_0 = SecretEnv0()
+    secret_env_1 = SecretEnv1()
+    secret_env_2 = SecretEnv2()
+    secret_env_3 = SecretEnv3()
+
+    print("secret_env_0")
+    start_time = time.time()
+    Q_result = q_model.sarsa(secret_env_0, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1,
+                             available_actions=secret_env_0.available_actions())
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_0 in :{end_time - start_time}")
+    all_time_sarsa.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.q_learning(secret_env_0, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_0 in :{end_time - start_time}")
+    all_time_qlearning.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.dyna_q(secret_env_0, steps_count=10000, n_planning_steps=5, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_0 in :{end_time - start_time}")
+    all_time_dina_q.append(time.time() - start_time)
+
+    print("secret_env_1")
+    start_time = time.time()
+    Q_result = q_model.sarsa(secret_env_1, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1,
+                             available_actions=secret_env_1.available_actions())
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_1 in :{end_time - start_time}")
+    all_time_sarsa.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.q_learning(secret_env_1, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_1 in :{end_time - start_time}")
+    all_time_qlearning.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.dyna_q(secret_env_1, steps_count=10000, n_planning_steps=5, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_1 in :{end_time - start_time}")
+    all_time_dina_q.append(time.time() - start_time)
+
+    print("secret_env_2")
+    start_time = time.time()
+    Q_result = q_model.sarsa(secret_env_2, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1,
+                             available_actions=secret_env_2.available_actions())
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_2 in :{end_time - start_time}")
+    all_time_sarsa.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.q_learning(secret_env_2, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_2 in :{end_time - start_time}")
+    all_time_qlearning.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.dyna_q(secret_env_2, steps_count=10000, n_planning_steps=5, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_2 in :{end_time - start_time}")
+    all_time_dina_q.append(time.time() - start_time)
+
+    print("secret_env_3")
+    start_time = time.time()
+    Q_result = q_model.sarsa(secret_env_3, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1,
+                             available_actions=secret_env_3.available_actions())
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_3 in :{end_time - start_time}")
+    all_time_sarsa.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.q_learning(secret_env_3, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_3 in :{end_time - start_time}")
+    all_time_qlearning.append(time.time() - start_time)
+    start_time = time.time()
+    Q_result = q_model.dyna_q(secret_env_3, steps_count=10000, n_planning_steps=5, gamma=0.99, epsilon=0.1, alpha=0.1)
+    end_time = time.time()
+    print(Q_result)
+    print(f"secret_env_3 in :{end_time - start_time}")
+    all_time_dina_q.append(time.time() - start_time)
+
     plt.figure()
     plt.plot(all_time_sarsa)
     plt.plot(all_time_qlearning)
@@ -283,7 +373,8 @@ def test():
     plt.xlabel("Env")
     plt.ylabel("Temps")
     plt.xticks(ticks=range(len(all_time_sarsa)),
-               labels=["Line World", "Grid World", "RPS", "Monty Hall 3", "Monty Hall 5"])
+               labels=["Line World", "Grid World", "RPS", "Monty Hall 3", "Monty Hall 5", "Secret Env 0",
+                       "Secret Env 1", "Secret Env 2", "Secret Env 3"])
     plt.legend(["SARSA", "Q-Learning", "Dina-Q"])
     plt.show()
 
