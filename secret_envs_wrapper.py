@@ -1,17 +1,20 @@
 import ctypes
+import os
 import platform
 
 import numpy as np
 
+libs_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libs")
+
 if platform.system().lower() == "windows":
-    lib_path = "./libs/secret_envs.dll"
+    lib_path = os.path.join(libs_dir, "secret_envs.dll")
 elif platform.system().lower() == "linux":
-    lib_path = "./libs/libsecret_envs.so"
+    lib_path = os.path.join(libs_dir, "libsecret_envs.so")
 elif platform.system().lower() == "darwin":
     if "intel" in platform.processor().lower():
-        lib_path = "./libs/libsecret_envs_intel_macos.dylib"
+        lib_path = os.path.join(libs_dir, "libsecret_envs_intel_macos.dylib")
     else:
-        lib_path = "./libs/libsecret_envs.dylib"
+        lib_path = os.path.join(libs_dir, "libsecret_envs.dylib")
 
 
 class SecretEnv0Wrapper:
@@ -98,7 +101,6 @@ class SecretEnv0:
         if self.wrapper is not None:
             self.wrapper.lib.secret_env_0_delete(self.instance)
 
-    # MDP related Methods
     def num_states(self) -> int:
         return self.wrapper.lib.secret_env_0_num_states()
 
