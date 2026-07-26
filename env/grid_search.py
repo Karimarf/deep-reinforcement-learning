@@ -85,3 +85,50 @@ class GridWorldEnv(ModelFreeEnv):
                 else:
                     print("_", end="")
             print()
+
+
+    def num_states(self) -> int:
+        return self.rows * self.cols
+
+    def is_terminal_state(self, state: int) -> bool:
+        row, col = divmod(state, self.cols)
+        return (row, col) in [(0, self.cols - 1), (self.rows - 1, self.cols - 1)]
+
+    def get_available_actions_for_state(self, state: int) -> List[int]:
+        if self.is_terminal_state(state):
+            return []
+
+        row, col = divmod(state, self.cols)
+        actions = []
+
+        if row > 0:
+            actions.append(0)  # up
+        if row < self.rows - 1:
+            actions.append(1)  # down
+        if col > 0:
+            actions.append(2)  # left
+        if col < self.cols - 1:
+            actions.append(3)  # right
+
+        return actions
+
+    def get_transitions(self, state: int, action: int) -> List[Tuple[int, float, float]]:
+        row, col = divmod(state, self.cols)
+
+        if action == 0:
+            row -= 1
+        elif action == 1:
+            row += 1
+        elif action == 2:
+            col -= 1
+        elif action == 3:
+            col += 1
+
+        if (row, col) == (0, self.cols - 1):
+            reward = -1.0
+        elif (row, col) == (self.rows - 1, self.cols - 1):
+            reward = 1.0
+        else:
+            reward = 0.0
+
+        return [(row * self.cols + col, 1.0, reward)]

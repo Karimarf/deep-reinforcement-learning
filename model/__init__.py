@@ -1,4 +1,5 @@
-from model.monte_carlo import MonteCarlo
-from model.dynamic_programming import DynamicProgramming
+from model import monte_carlo
+from model import dynamic_programming
+from model import q_model
 
-ALL_MOD = [MonteCarlo, DynamicProgramming]
+ALL_MOD = [monte_carlo, dynamic_programming, q_model]

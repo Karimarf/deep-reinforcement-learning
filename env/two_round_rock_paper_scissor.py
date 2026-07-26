@@ -1,19 +1,10 @@
 import random
-from typing import List
+from typing import List, Tuple
 
 from env.model_free_env import ModelFreeEnv
 
 
 class TwoRockPaperScissorEnv(ModelFreeEnv):
-    """Deux manches de pierre-feuille-ciseaux.
-
-    L'adversaire joue au hasard a la manche 1, puis rejoue FORCEMENT l'action
-    que l'agent a jouee a la manche 1.
-    Actions : 0 = pierre, 1 = feuille, 2 = ciseaux.
-    Etats : 0 = manche 1 ; 1 + action_manche_1 = manche 2 ; 4 = termine.
-    Recompense par manche : +1 gagne, -1 perdu, 0 egalite.
-    """
-
     def __init__(self):
         self.reset()
 
@@ -53,8 +44,7 @@ class TwoRockPaperScissorEnv(ModelFreeEnv):
         return self.nb_run >= 2
 
     def current_state(self) -> int:
-        # la manche 1 doit figurer dans l'etat : sans ca l'agent ne peut pas
-        # apprendre a contrer l'adversaire qui va la rejouer
+
         if self.nb_run == 0:
             return 0
         if self.nb_run == 1:
@@ -72,3 +62,22 @@ class TwoRockPaperScissorEnv(ModelFreeEnv):
 
     def maximum_actions_count(self) -> int:
         return 3
+
+    def num_states(self) -> int:
+        return self.maximum_states_count()
+
+    def is_terminal_state(self, state: int) -> bool:
+        return state == 4
+
+    def get_available_actions_for_state(self, state: int) -> List[int]:
+        return [] if self.is_terminal_state(state) else [0, 1, 2]
+
+    def get_transitions(self, state: int, action: int) -> List[Tuple[int, float, float]]:
+        if state == 0:
+            # manche 1 : l'adversaire joue uniformement au hasard
+            return [(1 + action, 1 / 3, self.round_result(action, adversaire))
+                    for adversaire in range(3)]
+
+        # manche 2 : l'adversaire rejoue l'action jouee par l'agent en manche 1
+        premiere_action = state - 1
+        return [(4, 1.0, self.round_result(action, premiere_action))]

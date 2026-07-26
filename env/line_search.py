@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Tuple
 from env.model_free_env import ModelFreeEnv
 
 
@@ -51,3 +51,24 @@ class LineWorldEnv(ModelFreeEnv):
             else:
                 print("_", end="")
         print()
+
+    def num_states(self) -> int:
+        return self.num_cells
+
+    def is_terminal_state(self, state: int) -> bool:
+        return state == 0 or state == self.num_cells - 1
+
+    def get_available_actions_for_state(self, state: int) -> List[int]:
+        return [] if self.is_terminal_state(state) else [0, 1]
+
+    def get_transitions(self, state: int, action: int) -> List[Tuple[int, float, float]]:
+        next_state = state + (-1 if action == 0 else 1)
+
+        if next_state == 0:
+            reward = -1.0
+        elif next_state == self.num_cells - 1:
+            reward = 1.0
+        else:
+            reward = 0.0
+
+        return [(next_state, 1.0, reward)]
