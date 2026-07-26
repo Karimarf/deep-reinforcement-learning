@@ -95,6 +95,7 @@ def test(gamma: float = 0.9, exploration_episodes: int = 5_000,
         ("Grid World", grid_search.GridWorldEnv()),
         ("RPS", two_round_rock_paper_scissor.TwoRockPaperScissorEnv()),
         ("Monty Hall 3", monty_hall.MontyHallEnv(3)),
+        ("Monty Hall 5", monty_hall.MontyHallEnv(5)),
     ]
 
     for numero, classe in enumerate((SecretEnv0, SecretEnv1, SecretEnv2, SecretEnv3)):
@@ -133,11 +134,6 @@ def test(gamma: float = 0.9, exploration_episodes: int = 5_000,
                 print(f"  V(etat initial) = {agent._V[0]:.4f}   V max = {agent._V.max():.4f}")
             print(f"{env_name} in :{end_time - start_time}")
             all_time[algo].append(end_time - start_time)
-
-    print()
-    print("Monty Hall 5 est absent : l'etat (masque, porte_choisie) n'est pas markovien")
-    print("des que l'agent peut changer plusieurs fois de porte, un modele construit")
-    print("dessus donnerait des valeurs fausses.")
 
     plot_time(resolus, all_time)
     plt.show()

@@ -124,7 +124,7 @@ class MonteCarlo:
             return available_actions[best_index]
 
 
-def test(num_episodes: int = 10000, max_steps: int = 500):
+def test(num_episodes: int = 100000, max_steps: int = 500):
     envs = [
         ("Line World", line_search.LineWorldEnv(7)),
         ("Grid World", grid_search.GridWorldEnv()),
@@ -163,8 +163,6 @@ def test(num_episodes: int = 10000, max_steps: int = 500):
 
 
 def plot_time(envs, all_time):
-    # des barres et pas des lignes : l'axe des env est categoriel
-    # echelle log : de 0.01s (RPS) a plusieurs secondes (secret envs)
     env_names = [env_name for env_name, _ in envs]
     x = np.arange(len(env_names))
     width = 0.8 / len(MODES)
