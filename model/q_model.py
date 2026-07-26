@@ -144,8 +144,12 @@ class QModel:
                 s_prime = env.current_state()
                 is_done = env.is_game_over()
 
-                best_next_q = 0.0 if is_done else np.max(Q[s_prime])
-                Q[s, a] = (1.0 - alpha) * Q[s, a] + alpha * (r + gamma * best_next_q - Q[s, a])
+                if env.is_game_over():
+                    best_next_q = 0.0
+                else:
+                    best_next_q = np.max(Q[s_prime])
+
+                Q[s, a] = (1.0 - alpha) * Q[s, a] + alpha * (r + gamma * best_next_q)
 
                 if s not in taken_actions:
                     visited_states.append(s)
