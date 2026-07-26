@@ -45,16 +45,18 @@ class QModel:
                     cumulated_reward_per_step.append(total_reward_from_start)
                 s_prime = env.current_state()
 
-                if env.is_game_over():
-                    Q[s, :] = 0.0
+                if env.is_game_over() and len(env.available_actions()) == 0:
+                    Q[s, a] = 0.0
                     break
 
                 a_prime = self.choose_action_index_from_epsilon_greedy_policy(
                     Q, s_prime, epsilon, env.available_actions()
                 )
-
                 Q[s, a] = (1.0 - alpha) * Q[s, a] + alpha * (r + gamma * Q[s_prime, a_prime])
                 s, a = s_prime, a_prime
+
+            if env.is_game_over():
+                Q[s, :] = 0.0
 
         return Q
 
@@ -218,13 +220,13 @@ def test():
 
     print("line world")
     start_time = time.time()
-    Q_result = q_model.sarsa(line_world, steps_count=50_000, gamma=0.99, epsilon=0.05, alpha=0.1,
+    Q_result = q_model.sarsa(line_world, steps_count=50000, gamma=0.99, epsilon=0.05, alpha=0.1,
                              cumulated_reward_per_step=line_world_sarsa_cumulate_reward)
     end_time = time.time()
     print(Q_result)
     all_time_sarsa.append(end_time - start_time)
     start_time = time.time()
-    Q_result = q_model.q_learning(line_world, steps_count=50_000, gamma=0.99, epsilon=0.1, alpha=0.1,
+    Q_result = q_model.q_learning(line_world, steps_count=50000, gamma=0.99, epsilon=0.1, alpha=0.1,
                                   cumulated_reward_per_step=line_world_q_learning_cumulate_reward)
     end_time = time.time()
     print(Q_result)
@@ -238,7 +240,7 @@ def test():
     print('**********')
     all_time_qlearning.append(end_time - start_time)
     start_time = time.time()
-    Q_result = q_model.dyna_q(line_world, steps_count=50_000, n_planning_steps=5, gamma=0.99, epsilon=0.1, alpha=0.1,
+    Q_result = q_model.dyna_q(line_world, steps_count=50000, n_planning_steps=5, gamma=0.99, epsilon=0.1, alpha=0.1,
                               cumulated_reward_per_step=line_world_dina_qlearning_cumulate_reward)
     end_time = time.time()
     print(Q_result)
@@ -246,13 +248,13 @@ def test():
 
     print("grid world")
     start_time = time.time()
-    Q_result = q_model.sarsa(grid_world, steps_count=20000, gamma=0.99, epsilon=0.05, alpha=0.1,
+    Q_result = q_model.sarsa(grid_world, steps_count=500000, gamma=0.99, epsilon=0.1, alpha=0.1,
                              cumulated_reward_per_step=grid_search_sarsa_cumulate_reward)
     end_time = time.time()
     print(Q_result)
     all_time_sarsa.append(end_time - start_time)
     start_time = time.time()
-    Q_result = QModel.q_learning(q_model, grid_world, steps_count=20000, gamma=0.99, epsilon=0.1, alpha=0.1,
+    Q_result = QModel.q_learning(q_model, grid_world, steps_count=500000, gamma=0.99, epsilon=0.1, alpha=0.1,
                                  cumulated_reward_per_step=grid_search_sarsa_q_learning_cumulate_reward)
     end_time = time.time()
     print(Q_result)
@@ -266,7 +268,7 @@ def test():
     print('**********')
     all_time_qlearning.append(end_time - start_time)
     start_time = time.time()
-    Q_result = QModel.dyna_q(q_model, grid_world, steps_count=20000, n_planning_steps=5, gamma=0.99, epsilon=0.1,
+    Q_result = QModel.dyna_q(q_model, grid_world, steps_count=500000, n_planning_steps=5, gamma=0.99, epsilon=0.1,
                              alpha=0.1, cumulated_reward_per_step=grid_search_dina_qlearning_cumulate_reward)
     end_time = time.time()
     print(Q_result)
@@ -284,14 +286,6 @@ def test():
                                  cumulated_reward_per_step=rps_q_learning_cumulate_reward)
     end_time = time.time()
     print(Q_result)
-    print("**** SOLUTION ****")
-    action_name = ["rock", "paper", "scissors"]
-
-    for state_idx, row in enumerate(Q_result):
-        best_action_idx = int(np.argmax(row))
-        print(f"state {action_name[state_idx]}: {action_name[best_action_idx]}")
-
-    print("**********")
     all_time_qlearning.append(end_time - start_time)
     start_time = time.time()
     Q_result = QModel.dyna_q(q_model, rps, steps_count=100000, n_planning_steps=5, gamma=0.99, epsilon=0.1, alpha=0.1,
@@ -302,19 +296,19 @@ def test():
 
     print("monty hall 1")
     start_time = time.time()
-    Q_result = q_model.sarsa(monty_hall_1, steps_count=100000, gamma=0.99, epsilon=0.1, alpha=0.1,
+    Q_result = q_model.sarsa(monty_hall_1, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1,
                              cumulated_reward_per_step=monty_hall_1_sarsa_cumulate_reward)
     end_time = time.time()
     print(Q_result)
     all_time_sarsa.append(end_time - start_time)
     start_time = time.time()
-    Q_result = QModel.q_learning(q_model, monty_hall_1, steps_count=100000, gamma=0.99, epsilon=0.1, alpha=0.1,
+    Q_result = QModel.q_learning(q_model, monty_hall_1, steps_count=10000, gamma=0.99, epsilon=0.1, alpha=0.1,
                                  cumulated_reward_per_step=monty_hall_1_q_learning_cumulate_reward)
     end_time = time.time()
     print(Q_result)
     all_time_qlearning.append(end_time - start_time)
     start_time = time.time()
-    Q_result = QModel.dyna_q(q_model, monty_hall_1, steps_count=100000, n_planning_steps=5, gamma=0.99, epsilon=0.1,
+    Q_result = QModel.dyna_q(q_model, monty_hall_1, steps_count=10000, n_planning_steps=5, gamma=0.99, epsilon=0.1,
                              alpha=0.1, cumulated_reward_per_step=monty_hall_1_dina_qlearning_cumulate_reward)
     end_time = time.time()
     print(Q_result)
