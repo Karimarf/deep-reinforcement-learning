@@ -5,10 +5,10 @@ from env.model_free_env import ModelFreeEnv
 class LineWorldEnv(ModelFreeEnv):
     def __init__(self, num_cells: int = 5):
         self.num_cells = num_cells
-        self.agent_pos = num_cells // 2
+        self.agent_pos = 1
 
     def reset(self):
-        self.agent_pos = self.num_cells // 2
+        self.agent_pos = 1
 
     def step(self, action: int):
         if action not in self.available_actions():
