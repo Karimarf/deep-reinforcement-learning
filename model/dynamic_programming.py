@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from env import line_search, grid_search, two_round_rock_paper_scissor, monty_hall
-from secret_envs_wrapper import SecretEnv0, SecretEnv1, SecretEnv2, SecretEnv3, cache_dir
+from secret_envs_wrapper import SecretEnv0, SecretEnv1, SecretEnv2, SecretEnv3
 
 ALGOS = ["policy_iteration", "value_iteration"]
 
