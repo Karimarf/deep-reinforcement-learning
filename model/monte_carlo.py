@@ -9,7 +9,6 @@ from env.model_free_env import ModelFreeEnv
 from secret_envs_wrapper import SecretEnv0, SecretEnv1, SecretEnv2, SecretEnv3
 
 MODES = ["ES", "on-policy", "off-policy"]
-# styles distincts : sur certains env les 3 courbes se superposent exactement
 LINE_STYLES = ["-", "--", ":"]
 
 
@@ -18,12 +17,11 @@ class MonteCarlo:
         self._score = 0
         self._Q = np.random.uniform(-0.01, 0.01, (num_states, num_actions))
         self._N = np.zeros((num_states, num_actions))
-        self._C = np.zeros((num_states, num_actions))  # off-policy
+        self._C = np.zeros((num_states, num_actions))
         self.mode = mode
 
     @staticmethod
     def available_actions(env: ModelFreeEnv) -> list[int]:
-        # les secret envs renvoient un ndarray de size_t, on normalise en list[int]
         return [int(a) for a in env.available_actions()]
 
     def random_action(self, available_actions: list[int]) -> int:
@@ -51,7 +49,6 @@ class MonteCarlo:
             else:
                 action = self.choose_action(state, actions, epsilon)
 
-            # les env de env/ ne renvoient pas la recompense, on la deduit du score
             previous_score = env.score()
             env.step(action)
             reward = env.score() - previous_score
@@ -68,13 +65,11 @@ class MonteCarlo:
     def train(self, env: ModelFreeEnv, num_episodes: int = 1000, max_steps: int = 500, gamma: float = 0.99999,
               epsilon: float = 0.1, epsilon_es_residual: float = 0.02,
               cumulated_reward_per_step=None, cumulated_reward_per_episode=None) -> np.ndarray:
-        # epsilon_es_residual : petite dose d'exploration en ES pour eviter les cycles infinis
         for _ in range(num_episodes):
             episode = self.play_episode(env, epsilon, epsilon_es_residual, max_steps, cumulated_reward_per_step)
             returns = self.gt(episode, gamma)
             self.update(returns, epsilon)
 
-            # par episode : les 3 modes ont le meme nombre de points, donc des courbes comparables
             if cumulated_reward_per_episode is not None:
                 cumulated_reward_per_episode.append(self._score)
 
@@ -97,8 +92,6 @@ class MonteCarlo:
             n = self._Q.shape[1]
             W = 1
             for (s, a, G) in returns:
-                # on met Q a jour AVANT de comparer a la politique cible (Sutton & Barto 5.7) :
-                # tester d'abord revenait a sortir de la boucle sans jamais rien apprendre
                 self._C[s, a] += W
                 self._Q[s, a] = self._Q[s, a] + (W / self._C[s, a]) * (G - self._Q[s, a])
 

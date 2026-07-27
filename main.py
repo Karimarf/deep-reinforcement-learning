@@ -10,7 +10,7 @@ from model.dynamic_programming import DynamicProgramming
 from model.monte_carlo import MonteCarlo
 from model.q_model import QModel
 
-LARGEUR, HAUTEUR = 1000, 680
+LARGEUR, HAUTEUR = 1200, 680
 
 ENVS = [
     ("Line World", lambda: line_search.LineWorldEnv(7)),
@@ -246,6 +246,7 @@ def ecran_jeu(ecran, polices, env, derniere_recompense):
                 rendu.ENCRE, True)
     rendu.dessiner(env, ecran, polices["normal"], pygame.Rect(0, 110, LARGEUR, 380))
 
+
     y = HAUTEUR - 170
     if env.is_game_over():
         rendu.texte(ecran, polices["normal"], "partie terminee", LARGEUR // 2, y,
@@ -322,6 +323,7 @@ def ecran_fin(ecran, polices, entrainement, env, interrompu):
 def main():
     pygame.init()
     ecran = pygame.display.set_mode((LARGEUR, HAUTEUR))
+    ecran.fill(rendu.ORANGE)
     pygame.display.set_caption("Deep Reinforcement Learning - environnements et modeles")
     polices = {
         "titre": pygame.font.SysFont("consolas", 30, bold=True),
