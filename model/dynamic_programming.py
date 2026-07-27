@@ -89,7 +89,26 @@ class DynamicProgramming:
             self.improve_policy(gamma)
 
 
+import time
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from env import line_search, grid_search, two_round_rock_paper_scissor, monty_hall
+
+ALGOS = ["policy_iteration", "value_iteration"]
+
+STYLES = {
+    "policy_iteration": {"color": "#4C8FE0", "linestyle": "-", "marker": "o"},
+    "value_iteration": {"color": "#E2591B", "linestyle": "--", "marker": "o"},
+}
+
+GAMMA = 0.999
+THETA = 1e-6
+
+
 def build_envs():
+    """Les 5 environnements connus."""
     return [
         ("Line World", line_search.LineWorldEnv(7)),
         ("Grid World", grid_search.GridWorldEnv()),
@@ -147,13 +166,18 @@ def plot_time(env_names, all_time, gamma, theta):
     return fig
 
 
-def run_one(gamma, theta, save=False, show_time=True):
+def test(gamma=GAMMA, theta=THETA, dark=True, save=False, show_time=True):
+    """Teste policy_iteration et value_iteration sur les 5 environnements."""
+    if dark:
+        plt.style.use("dark_background")
+
     envs = build_envs()
     env_names = [name for name, _ in envs]
     all_time = {algo: [] for algo in ALGOS}
     results = []
 
     print(f"\n########## gamma = {gamma}   theta = {theta:g} ##########")
+
     for env_name, env in envs:
         print(f"\n=== {env_name} ===")
         histories = {}
@@ -170,8 +194,8 @@ def run_one(gamma, theta, save=False, show_time=True):
 
             print(f"-- {algo}")
             if env.num_states() <= 30:
-                print(agent._V)
-                print(agent._policy)
+                print("  V      =", np.round(agent._V, 4))
+                print("  policy =", agent._policy)
             else:
                 print(f"  V(etat initial) = {agent._V[0]:.4f}   V max = {agent._V.max():.4f}")
             print(f"  balayages = {len(agent.history) - 1}   temps = {elapsed:.4f}s")
@@ -179,6 +203,7 @@ def run_one(gamma, theta, save=False, show_time=True):
         results.append((env_name, histories))
 
     tag = f"g{gamma}_t{theta:g}".replace(".", "")
+
     fig = plot_convergence(results, gamma, theta)
     if save:
         fig.savefig(f"convergence_{tag}.png", dpi=150)
@@ -188,17 +213,8 @@ def run_one(gamma, theta, save=False, show_time=True):
         if save:
             fig.savefig(f"temps_{tag}.png", dpi=150)
 
-    return all_time
-
-
-def test(gammas=GAMMAS, thetas=THETAS, dark=True, save=False, show_time=True):
-    if dark:
-        plt.style.use("dark_background")
-
-    for gamma, theta in itertools.product(gammas, thetas):
-        run_one(gamma, theta, save=save, show_time=show_time)
-
     plt.show()
+    return results, all_time
 
 
 if __name__ == "__main__":
